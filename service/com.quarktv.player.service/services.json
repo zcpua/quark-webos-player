@@ -1,0 +1,14 @@
+{
+  "id": "com.quarktv.player.service",
+  "description": "Quark Drive local service",
+  "services": [
+    {
+      "name": "com.quarktv.player.service",
+      "description": "Quark Drive local service",
+      "commands": [
+        { "name": "start", "description": "Start local HTTP server", "public": false },
+        { "name": "keepAlive", "description": "Keep service alive while the app is open", "public": false }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>夸克网盘</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div id="app">
+    <section id="login-screen" class="screen">
+      <div class="topbar">
+        <div class="brand" data-i18n="appName">夸克网盘</div>
+        <div class="actions">
+          <button class="btn focusable" id="lang-btn" data-i18n="language">English</button>
+        </div>
+      </div>
+      <div class="login-wrap">
+        <div class="qr-box"><img id="qr-img" alt="QR"></div>
+        <div class="login-copy">
+          <h1 data-i18n="loginTitle">用夸克 App 扫码登录</h1>
+          <p data-i18n="loginHint">打开手机夸克网盘，扫描电视上的二维码并确认授权。</p>
+          <div class="status" id="login-status" data-i18n="loginWaiting">等待扫码确认…</div>
+          <div style="margin-top:28px">
+            <button class="btn focusable" id="refresh-qr" data-i18n="refreshQr">刷新二维码</button>
+          </div>
+          <p class="hint" data-i18n="disclaimer"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="browse-screen" class="screen">
+      <div class="topbar">
+        <div>
+          <div class="brand" data-i18n="appName">夸克网盘</div>
+          <div class="path" id="path-label">/</div>
+        </div>
+        <div class="actions">
+          <button class="btn focusable" id="settings-btn" data-i18n="settings">设置</button>
+          <button class="btn focusable" id="lang-btn-2" data-i18n="language">English</button>
+          <button class="btn focusable" id="logout-btn" data-i18n="logout">退出登录</button>
+        </div>
+      </div>
+      <div class="list" id="file-list"></div>
+    </section>
+
+    <section id="player-screen" class="screen">
+      <video id="video" playsinline></video>
+      <div class="sub-layer" id="sub-layer"></div>
+      <div class="overlay" id="player-overlay">
+        <div class="timebar"><span id="time-fill"></span></div>
+        <div class="player-meta">
+          <div id="player-title"></div>
+          <div id="player-time">00:00 / 00:00</div>
+        </div>
+        <div class="hint" data-i18n="seekHint">左右键快退/快进，确认键暂停</div>
+      </div>
+      <div class="panel hidden" id="sub-panel">
+        <h2 data-i18n="subtitles">字幕</h2>
+        <div id="sub-options"></div>
+      </div>
+      <div class="dialog hidden" id="resume-dialog">
+        <div class="dialog-card">
+          <h2 data-i18n="resumeTitle">继续播放？</h2>
+          <p id="resume-text"></p>
+          <div class="actions">
+            <button class="btn focusable" id="resume-yes" data-i18n="resumeYes">继续播放</button>
+            <button class="btn focusable" id="resume-no" data-i18n="resumeNo">从头播放</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="toast hidden" id="toast"></div>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

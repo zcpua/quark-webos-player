@@ -1,0 +1,7 @@
+{
+  "name": "com.quarktv.player.service",
+  "version": "1.0.0",
+  "description": "Quark Drive JS service for LG webOS TV",
+  "main": "service.js",
+  "private": true
+}

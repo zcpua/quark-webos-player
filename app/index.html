@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>夸克网盘</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1220; color: #f4f7fb; font-family: sans-serif; }
+    .boot { padding: 80px; font-size: 36px; }
+    .err { color: #ffb4b4; font-size: 28px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="boot" id="boot">正在启动本地服务…</div>
+  <script>
+    (function () {
+      var boot = document.getElementById('boot');
+      function fail(text) {
+        boot.innerHTML = '无法启动本地服务<div class="err"></div>';
+        boot.querySelector('.err').textContent = text || '';
+      }
+      function openUi(port) {
+        location.replace('http://127.0.0.1:' + port + '/');
+      }
+      function callStart() {
+        if (!window.PalmServiceBridge) {
+          fail('当前环境不是 webOS。请在电视上打开本应用，或在电脑上运行 npm run dev。');
+          return;
+        }
+        var bridge = new PalmServiceBridge();
+        bridge.onservicecallback = function (msg) {
+          var res = {};
+          try { res = JSON.parse(msg); } catch (e) { fail(msg); return; }
+          if (res.returnValue && res.port) openUi(res.port);
+          else fail(res.errorText || 'start failed');
+        };
+        bridge.call('luna://com.quarktv.player.service/start', '{}');
+
+        var keep = new PalmServiceBridge();
+        keep.onservicecallback = function () {};
+        keep.call('luna://com.quarktv.player.service/keepAlive', '{"subscribe":true}');
+      }
+      callStart();
+    })();
+  </script>
+</body>
+</html>
