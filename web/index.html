@@ -41,6 +41,7 @@
 
     <section id="player-screen" class="screen">
       <video id="video" playsinline preload="auto"></video>
+      <div id="video-hit-area" aria-hidden="true"></div>
       <div class="play-status" id="play-status" role="status"></div>
       <div class="overlay" id="player-overlay">
         <div class="player-meta">
@@ -51,11 +52,19 @@
         <div id="timeline" class="timebar"><span id="time-fill"></span></div>
         <button id="menu-open" data-i18n="playMenu">↓ 播放菜单</button>
         <div id="play-menu" class="player-controls hidden">
+          <button id="episodes-toggle" data-i18n="episodes">选集</button>
           <button id="quality-toggle" data-i18n="quality">清晰度</button>
           <button id="sub-toggle"><b data-i18n="subtitles">字幕</b><span id="sub-current"></span></button>
         </div>
       </div>
       <div class="sub-layer" id="sub-layer"><div id="sub-primary"></div><div id="sub-secondary"></div></div>
+      <div class="panel hidden" id="episodes-panel">
+        <div class="panel-title">
+          <h2 data-i18n="episodes">选集</h2>
+          <button id="episodes-dismiss" aria-label="Close">×</button>
+        </div>
+        <div id="episodes-list"></div>
+      </div>
       <div class="panel hidden" id="quality-panel">
         <div class="panel-title">
           <h2 data-i18n="quality">清晰度</h2>

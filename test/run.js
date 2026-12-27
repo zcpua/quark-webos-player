@@ -65,6 +65,24 @@ add('gbk decode of 你好', function () {
   assert.strictEqual(encoding.decodeSubtitle(Buffer.from('你好', 'utf8')), '你好');
 });
 
+add('video formats share detection, streaming preference and proxy MIME types', function () {
+  var formats = require('../service/com.quarktv.player.service/lib/formats');
+  'asf wmv avi mp4 m4v mov 3gp 3g2 mkv ts trp tp mts m2ts mpg mpeg vob webm flv ogv h265'.split(' ').forEach(function (ext) {
+    var name = 'episode.' + ext.toUpperCase();
+    assert.ok(formats.isVideo(name), name);
+    assert.ok(formats.videoType(name).startsWith('video/'), name);
+  });
+  assert.strictEqual(formats.videoType('clip.TRP'), 'video/mp2t');
+  assert.strictEqual(formats.videoType('film.vob'), 'video/mpeg');
+  assert.ok(formats.isVideo('AVSEQ01.DAT'));
+  assert.ok(formats.isVideo('clip.dat', 1));
+  assert.ok(!formats.isVideo('data.dat'));
+  assert.ok(!formats.isVideo('episode.srt'));
+  assert.ok(formats.isVideo('clip', 0, 'video/mp4'));
+  assert.ok(formats.preferStream('clip.rmvb'));
+  assert.ok(!formats.preferStream('clip.mp4'));
+});
+
 add('subtitle matching prefers same name and chinese tags', function () {
   var files = [
     { fid: '1', filename: 'movie.mkv' },
@@ -264,7 +282,15 @@ add('auto MKV streams MP4, keeps original subtitles and falls back if streaming 
   var base = 'http://127.0.0.1:' + await serverLib.listen(origin, 0);
   var downloads = 0;
   var client = {
-    listAll: async function () { return [{ filename: 'movie.zh.srt', fid: 'sub' }]; },
+    listAll: async function () {
+      return [
+        { filename: 'movie.zh.srt', fid: 'sub' },
+        { filename: 'movie10.mp4', fid: 'ten' },
+        { filename: 'movie2.mkv', fid: 'two' },
+        { filename: 'movie1.mkv', fid: 'dir', isdir: 1 },
+        { filename: 'movie.MKV', fid: 'video' }
+      ];
+    },
     downloadLink: async function () {
       downloads++;
       return { url: base + '/original', size: 5000000000 };
@@ -282,6 +308,8 @@ add('auto MKV streams MP4, keeps original subtitles and falls back if streaming 
     assert.strictEqual(info.mode, 'proxy');
     assert.strictEqual(info.alternate, 'original');
     assert.strictEqual(info.subtitles[0].fid, 'sub');
+    assert.deepStrictEqual(info.episodes.map(function (item) { return item.fid; }), ['video', 'two', 'ten']);
+    assert.ok(info.episodes.every(function (item) { return item.parentFid === '0'; }));
     assert.strictEqual(downloads, 0);
     assert.ok(info.proxyPath.endsWith('.mp4'));
     var chunk = await request(port, info.proxyPath, { headers: { Range: 'bytes=0-99' } });

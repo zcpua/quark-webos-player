@@ -1,6 +1,7 @@
 'use strict';
 
 var httpLib = require('./http');
+var videoType = require('./formats').videoType;
 var urlLib = require('url');
 var http = require('http');
 var https = require('https');
@@ -94,19 +95,6 @@ function fetchRange(url, start, end, headers) {
     limit: (end != null && start != null) ? (end - start + 1 + 64) : 8 * 1024 * 1024,
     timeout: 30000
   });
-}
-
-function videoType(name, upstreamType) {
-  var lower = String(name || '').toLowerCase();
-  if (/\.mkv$/.test(lower)) return 'video/x-matroska';
-  if (/\.webm$/.test(lower)) return 'video/webm';
-  if (/\.mov$/.test(lower)) return 'video/quicktime';
-  if (/\.mp4$|\.m4v$/.test(lower)) return 'video/mp4';
-  if (/\.ts$|\.m2ts$/.test(lower)) return 'video/mp2t';
-  if (/\.avi$/.test(lower)) return 'video/x-msvideo';
-  var type = upstreamType || '';
-  if (type.indexOf('video/') === 0 || type.indexOf('audio/') === 0) return type;
-  return type || 'application/octet-stream';
 }
 
 function pipeProxy(req, res, url, headers, name) {

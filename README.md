@@ -2,7 +2,7 @@
 
 LG webOS 电视上的非官方网盘播放器，支持最近播放、双语字幕和清晰度切换。
 
-[下载 v1.1.0 安装包](https://github.com/zcpua/quark-webos-player/releases/download/v1.1.0/com.quarktv.player_1.1.0_all.ipk) · [版本说明](https://github.com/zcpua/quark-webos-player/releases/tag/v1.1.0) · [完整界面预览](preview/TV-UI.pdf) · [MIT 许可证](LICENSE)
+[下载 v1.1.1 安装包](https://github.com/zcpua/quark-webos-player/releases/download/v1.1.1/com.quarktv.player_1.1.1_all.ipk) · [版本说明](https://github.com/zcpua/quark-webos-player/releases/tag/v1.1.1) · [完整界面预览](preview/TV-UI.pdf) · [MIT 许可证](LICENSE)
 
 ![首页与最近播放（示例数据）](preview/home.jpg)
 
@@ -81,7 +81,7 @@ ares-device --system-info --device tv
 如果你拿到的是本仓库已经打好的安装包：
 
 ```bash
-ares-install --device tv dist/com.quarktv.player_1.1.0_all.ipk
+ares-install --device tv dist/com.quarktv.player_1.1.1_all.ipk
 ares-launch --device tv com.quarktv.player
 ```
 
@@ -93,7 +93,7 @@ ares-launch --device tv com.quarktv.player
 npm install
 npm test
 npm run package
-ares-install --device tv dist/com.quarktv.player_1.1.0_all.ipk
+ares-install --device tv dist/com.quarktv.player_1.1.1_all.ipk
 ares-launch --device tv com.quarktv.player
 ```
 
@@ -104,11 +104,12 @@ ares-launch --device tv com.quarktv.player
 1. 在电视应用列表打开「Calvino.top」。
 2. 用手机夸克 App 扫描屏幕上的二维码，并确认登录。
 3. 用方向键选择文件夹或视频，按确认键进入或播放。Magic Remote 也可以直接点击。
-4. 播放中按左右键快退或快进 10 秒，按确认键暂停或继续。
-5. 播放时按 **↓** 打开菜单，用左右键选择「清晰度」或「字幕」，按确认进入。返回键逐层收起菜单。
+4. 播放中按左右键快退或快进 10 秒，按确认键或点击视频画面任意空白处暂停或继续。进度条和底部菜单空闲 4 秒后自动收起。
+5. 播放时按 **↓** 打开菜单，用左右键选择「选集」「清晰度」或「字幕」，按确认进入。返回键逐层收起菜单。
 6. 字幕面板中用左右键切换主、副字幕，上下键选轨后按确认。两条字幕可分别关闭，选择会按文件保存。正延迟让字幕更晚出现。
 7. 清晰度面板中用上下键选择分辨率并确认。手动选择仅在本次播放时有效，档位随视频和账号而变化。
-8. 在设置里可切换「自动 / 直链 / 本机转发」。自动模式对 MKV 优先通过电视本机转发夸克在线播放版本，无法播放时尝试原文件。其他视频优先尝试原文件。
+8. 「选集」列出同目录的视频，按文件名自然排序。播放结束时自动从头播放下一条，到最后一条停止。手动选集会恢复未看完的进度。
+9. 在设置里可切换「自动 / 直链 / 本机转发」。自动模式对 MKV、AVI、WMV、FLV、RMVB 等优先通过电视本机转发夸克在线播放版本，无法播放时尝试原文件。其他视频优先尝试原文件。
 
 ## 登录与隐私
 
@@ -144,6 +145,13 @@ npm run dev:mock
 ```bash
 npm run test:live
 ```
+
+## 视频格式
+
+- 识别 MP4、M4V、MOV、MKV、MK3D、AVI、WebM、ASF、WMV、3GP、3GPP、3G2、3GPP2。
+- 识别 TS、TRP、TP、MTS、M2TS、M2T、MPG、MPEG、MPE、M1V、M2V、VOB 和视频类 DAT。
+- 对 FLV、F4V、MP4V、RM、RMVB、OGV、OGM、DivX、Xvid、MXF、H264、264、AVC、H265、265、HEVC 及 ISO 尝试在线播放。ISO 不支持挂载或导航光盘菜单。
+- 识别扩展名并不保证原文件可解码。实际效果取决于电视型号、编码、码率、音轨和账号可用的在线播放版本。参见 [LG webOS 26 格式表](https://webostv.developer.lge.com/develop/specifications/video-audio-260)。
 
 ## 已知限制
 

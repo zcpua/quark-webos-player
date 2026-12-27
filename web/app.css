@@ -301,8 +301,20 @@ video {
 #menu-open:hover { background:transparent; color:white; }
 .player-controls.hidden { display:none; }
 .player-controls { justify-content:flex-start; margin:32px 0 0; }
-#quality-toggle,#sub-toggle { border:0; padding:18px 34px; margin:0 22px 0 0; background:#303030; border-radius:16px; }
-#quality-toggle:focus,#sub-toggle:focus,#quality-toggle:hover,#sub-toggle:hover { color:#111; background:#fff; }
+#episodes-toggle,#quality-toggle,#sub-toggle { border:0; padding:18px 34px; margin:0 22px 0 0; background:#303030; border-radius:16px; }
+#episodes-toggle:focus,#episodes-toggle:hover,#quality-toggle:focus,#sub-toggle:focus,#quality-toggle:hover,#sub-toggle:hover { color:#111; background:#fff; }
 #sub-toggle b { padding:0; border:0; font-size:26px; font-weight:400; }
 #sub-current { opacity:.8; }
 #player-screen .overlay:not(.hidden) ~ .sub-layer { bottom:300px; }
+
+#episodes-panel { width:680px; }
+#episodes-list { max-height:70vh; overflow-y:auto; padding:6px; }
+#episodes-list .sub-option span { white-space:normal; word-break:break-word; }
+
+/* Keep pointer input in the web layer even when webOS uses a native video plane. */
+#video-hit-area {
+  position:absolute; top:0; right:0; bottom:0; left:0;
+  background:transparent; cursor:pointer;
+}
+#player-overlay { pointer-events:none; }
+#player-overlay button, #timeline { pointer-events:auto; }

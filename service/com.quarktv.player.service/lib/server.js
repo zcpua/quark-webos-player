@@ -8,6 +8,8 @@ var querystring = require('querystring');
 var QuarkClient = require('./quark');
 var storeLib = require('./store');
 var subtitles = require('./subtitles');
+var formats = require('./formats');
+var fileExt = formats.extension;
 var proxy = require('./proxy');
 var mkv = require('./mkv');
 
@@ -91,6 +93,7 @@ function createApp(options) {
     if (fid && fid !== '0') {
       return [
         { fid: 'v1', filename: '示例影片.mkv', isdir: 0, size: 12345678, category: 1, parent_fid: fid },
+        { fid: 'v2', filename: '续集 02.mp4', isdir: 0, size: 95317, category: 1, parent_fid: fid },
         { fid: 's1', filename: '示例影片.zh.srt', isdir: 0, size: 1200, category: 0, parent_fid: fid },
         { fid: 's2', filename: '示例影片.ass', isdir: 0, size: 2200, category: 0, parent_fid: fid }
       ];
@@ -113,7 +116,7 @@ function createApp(options) {
         size: f.size || 0,
         category: f.category || 0,
         updatedAt: f.updated_at || f.updatedAt || 0,
-        isVideo: !(f.isdir === 1 || f.isDir) && subtitles.isVideo(name),
+        isVideo: !(f.isdir === 1 || f.isDir) && formats.isVideo(name, f.category, f.mime_type || f.content_type),
         isSubtitle: !(f.isdir === 1 || f.isDir) && subtitles.isSubtitle(name)
       };
     });
@@ -161,7 +164,7 @@ function createApp(options) {
           url: link.url, headers: chosen.headers || {}, name: mediaName,
           size: link.size, fid: fid, originalName: fileName, streaming: streaming
         });
-        var direct = hls || (!streaming && probe.ok && !probe.headersRequired && !containerNeedsSuffix(mediaName));
+        var direct = hls || (!streaming && probe.ok && !probe.headersRequired && /\.(mp4|m4v|mov)$/i.test(mediaName));
         return {
           fid: fid, name: fileName, size: link.size, streaming: streaming,
           mode: direct ? 'direct' : 'proxy',
@@ -177,7 +180,7 @@ function createApp(options) {
     if (mock) return playbackSource(fid, name, false);
     if (retry) return playbackSource(fid, name, retry === 'stream', quality);
     // Some webOS players report 'playing' for a 4K MKV but never advance.
-    var streamFirst = mode === 'auto' && fileExt(name) === 'mkv';
+    var streamFirst = mode === 'auto' && formats.preferStream(name);
     return playbackSource(fid, name, streamFirst).then(function (info) {
       info.alternate = streamFirst ? 'original' : 'stream';
       return info;
@@ -362,6 +365,13 @@ function createApp(options) {
           media[info.mediaId].index = previous.index;
         }
         info.progress = store.getProgress(fid);
+        if (!retry) {
+          info.episodes = parts[1].filter(function (file) { return file.isVideo && (fileExt(file.name) !== 'iso' || file.fid === fid); }).map(function (file) {
+            return { fid: file.fid, name: file.name, size: file.size, parentFid: parentFid, isVideo: true };
+          }).sort(function (a, b) {
+            return a.name.localeCompare(b.name, 'zh-CN', { numeric: true, sensitivity: 'base' });
+          });
+        }
         info.subtitles = subtitles.pickSubtitles(info.name, parts[1].map(function (f) {
           return { fid: f.fid, filename: f.name };
         }));
@@ -479,16 +489,6 @@ function serveMockMedia(req, res, name) {
     });
     fs.createReadStream(file, { start: start, end: end }).pipe(res);
   });
-}
-
-function fileExt(name) {
-  var match = String(name || '').toLowerCase().match(/\.([a-z0-9]{1,8})$/);
-  return match ? match[1] : '';
-}
-
-function containerNeedsSuffix(name) {
-  var ext = fileExt(name);
-  return ext === 'mkv' || ext === 'avi' || ext === 'ts' || ext === 'm2ts' || ext === 'mts' || ext === 'wmv' || ext === 'flv' || ext === 'webm';
 }
 
 function preferLanIPv4(addresses) {

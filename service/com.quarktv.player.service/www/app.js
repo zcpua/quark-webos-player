@@ -132,7 +132,7 @@
     else if (state.screen === 'browse') library.back();
   }
 
-  function playFile(file, resume) {
+  function playFile(file, resume, autoNext) {
     var request = {};
     state.playRequest = request;
     showScreen('player');
@@ -150,7 +150,15 @@
       info.parentFid = file.parentFid || '0';
       info.originalSize = file.size;
       var progress = info.progress && info.progress.position ? info.progress.position : 0;
-      if (resume) {
+      var siblings = info.episodes || [];
+      info.episodeIndex = siblings.findIndex(function (item) { return item.fid === info.fid; });
+      if (info.episodeIndex < 0) {
+        info.episodes = [file];
+        info.episodeIndex = 0;
+      }
+      if (autoNext) {
+        beginPlayback(0);
+      } else if (resume) {
         beginPlayback(info.progress && progress >= info.progress.duration * 0.99 ? 0 : progress);
       } else if (progress > 15) {
         $('play-status').textContent = '';
@@ -300,7 +308,7 @@
     }
   }
 
-  function closePlayer() {
+  function releaseVideo() {
     var video = $('video');
     if (state.play && video.currentTime) {
       api('/api/progress', {
@@ -310,7 +318,7 @@
     }
     state.playRequest = null;
     state.play = null;
-    hideMenu();
+    hideOverlay();
     subtitleMenu.close();
     qualityMenu.close();
     clearTimeout(state.startTimer);
@@ -323,15 +331,69 @@
     video.pause();
     video.removeAttribute('src');
     video.load();
+  }
+
+  function closePlayer() {
+    releaseVideo();
     showScreen('browse');
     library.restore();
   }
 
-  var menuItems = [$('quality-toggle'), $('sub-toggle')];
+  function switchEpisode(index, automatic) {
+    var file = state.play && state.play.episodes[index];
+    if (!file || index === state.play.episodeIndex) return;
+    releaseVideo();
+    playFile(file, true, automatic);
+  }
+
+  var episodes = $('episodes-panel');
+  var episodeList = $('episodes-list');
+  function episodesOpen() { return !episodes.classList.contains('hidden'); }
+  function closeEpisodes() {
+    episodes.classList.add('hidden');
+    showOverlay();
+  }
+  $('episodes-dismiss').onclick = closeEpisodes;
+  $('episodes-toggle').onclick = function () {
+    var info = state.play;
+    episodeList.innerHTML = '';
+    info.episodes.forEach(function (file, i) {
+      var option = document.createElement('button');
+      option.className = 'sub-option';
+      option.setAttribute('aria-pressed', String(i === info.episodeIndex));
+      var title = document.createElement('span');
+      title.textContent = (i + 1) + '   ' + library.title(file);
+      option.appendChild(title);
+      option.onclick = function () {
+        if (i === info.episodeIndex) closeEpisodes();
+        else switchEpisode(i, false);
+      };
+      episodeList.appendChild(option);
+    });
+    episodes.classList.remove('hidden');
+    episodeList.children[info.episodeIndex].focus();
+  };
+  function episodeKey(key) {
+    var buttons = episodeList.children;
+    var i = Array.prototype.indexOf.call(buttons, document.activeElement);
+    if (key === 13) (buttons[i] || $('episodes-dismiss')).click();
+    if (key === 38 || key === 40) {
+      buttons[Math.max(0, Math.min(buttons.length - 1, i + (key === 38 ? -1 : 1)))].focus();
+    }
+  }
+
+  var menuItems = [$('episodes-toggle'), $('quality-toggle'), $('sub-toggle')];
   function menuOpen() { return !$('play-menu').classList.contains('hidden'); }
+  function panelOpen() { return episodesOpen() || subtitleMenu.isOpen() || qualityMenu.isOpen(); }
   function hideMenu() {
     $('play-menu').classList.add('hidden');
     $('menu-open').hidden = false;
+  }
+  function hideOverlay() {
+    clearTimeout(state.overlayTimer);
+    hideMenu();
+    episodes.classList.add('hidden');
+    $('player-overlay').classList.add('hidden');
   }
   function openMenu(index) {
     if (!state.play) return;
@@ -343,20 +405,17 @@
   $('menu-open').onclick = function () { openMenu(0); };
   menuItems.forEach(function (item) {
     item.addEventListener('click', function () {
+      clearTimeout(state.overlayTimer);
       hideMenu();
       $('player-overlay').classList.add('hidden');
     });
   });
 
   function showOverlay() {
-    if (subtitleMenu.isOpen() || qualityMenu.isOpen()) return;
+    if (!state.play || panelOpen() || !$('resume-dialog').classList.contains('hidden')) return;
     $('player-overlay').classList.remove('hidden');
-    if (state.overlayTimer) clearTimeout(state.overlayTimer);
-    state.overlayTimer = setTimeout(function () {
-      if (state.screen === 'player' && !menuOpen() && !subtitleMenu.isOpen() && !qualityMenu.isOpen()) {
-        $('player-overlay').classList.add('hidden');
-      }
-    }, 4000);
+    clearTimeout(state.overlayTimer);
+    state.overlayTimer = setTimeout(hideOverlay, 4000);
   }
 
   function moveFocus(delta) {
@@ -377,10 +436,28 @@
     if (state.play) $('play-status').textContent = '';
   });
   updateControl();
-  $('play-toggle').onclick = function () {
+  player.addEventListener('ended', function () {
+    if (!state.play || !player.ended) return;
+    switchEpisode(state.play.episodeIndex + 1, true);
+  });
+  var pointer;
+  $('player-screen').addEventListener('mousemove', function (ev) {
+    if (pointer && Math.abs(ev.clientX - pointer.x) + Math.abs(ev.clientY - pointer.y) < 12) return;
+    pointer = { x: ev.clientX, y: ev.clientY };
+    showOverlay();
+  });
+  function togglePlayback() {
+    if (!state.play || !$('resume-dialog').classList.contains('hidden')) return;
+    if (episodesOpen()) closeEpisodes();
+    if (subtitleMenu.isOpen()) subtitleMenu.hide();
+    if (qualityMenu.isOpen()) qualityMenu.hide();
+    hideMenu();
     if (player.paused) requestPlay(player); else player.pause();
     showOverlay();
-  };
+  }
+  $('video-hit-area').onclick = togglePlayback;
+  player.onclick = togglePlayback;
+  $('play-toggle').onclick = togglePlayback;
   $('timeline').onclick = function (ev) {
     var rect = this.getBoundingClientRect();
     if (player.duration) player.currentTime = player.duration * (ev.clientX - rect.left) / rect.width;
@@ -391,14 +468,15 @@
     var key = ev.keyCode;
     if (key === 461 || key === 8 || key === 27) {
       ev.preventDefault();
+      if (episodesOpen()) { closeEpisodes(); openMenu(0); return; }
       if (qualityMenu.isOpen()) {
         qualityMenu.hide();
-        openMenu(0);
+        openMenu(1);
         return;
       }
       if (subtitleMenu.isOpen()) {
         subtitleMenu.hide();
-        openMenu(1);
+        openMenu(2);
         return;
       }
       if (menuOpen()) { hideMenu(); showOverlay(); return; }
@@ -425,6 +503,7 @@
         }
         return;
       }
+      if (episodesOpen()) { ev.preventDefault(); episodeKey(key); return; }
       if (subtitleMenu.isOpen() || qualityMenu.isOpen()) {
         ev.preventDefault();
         if (qualityMenu.isOpen()) qualityMenu.keydown(key);
@@ -443,8 +522,7 @@
       else if (key === 39) { ev.preventDefault(); moveFocus(1); }
       else if (key === 13 || key === 415 || key === 19) {
         ev.preventDefault();
-        if (video.paused) requestPlay(video); else video.pause();
-        showOverlay();
+        togglePlayback();
       } else if (key === 38 || key === 403 || key === 404) {
         ev.preventDefault();
         showOverlay();

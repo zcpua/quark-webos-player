@@ -262,7 +262,5 @@ function createSubtitleMenu(api, toast, showOverlay) {
   }
   video.addEventListener('timeupdate', update);
   video.addEventListener('seeked', update);
-  video.addEventListener('click', showOverlay);
-  video.addEventListener('mousemove', showOverlay);
   return { start: start, bindMedia: bindMedia, close: close, isOpen: isOpen, open: open, hide: hide, keydown: keydown };
 }

@@ -1,6 +1,6 @@
 {
   "name": "quarktv-webos",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Unofficial LG webOS TV client for personal Quark Drive videos",
   "license": "MIT",

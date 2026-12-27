@@ -2,10 +2,7 @@
 
 var encoding = require('./encoding');
 
-var VIDEO_EXT = {
-  mp4: 1, mkv: 1, avi: 1, mov: 1, wmv: 1, flv: 1, ts: 1, m2ts: 1, mts: 1,
-  webm: 1, mpg: 1, mpeg: 1, m4v: 1, '3gp': 1, rmvb: 1, rm: 1, f4v: 1, iso: 1
-};
+var formats = require('./formats');
 
 var SUB_EXT = { srt: 1, vtt: 1, ass: 1, ssa: 1 };
 
@@ -18,10 +15,6 @@ function extOf(name) {
 
 function baseName(name) {
   return String(name || '').replace(/\.[^.]+$/, '');
-}
-
-function isVideo(name) {
-  return !!VIDEO_EXT[extOf(name)];
 }
 
 function isSubtitle(name) {
@@ -178,7 +171,7 @@ function formatVttTime(ms) {
 module.exports = {
   extOf: extOf,
   baseName: baseName,
-  isVideo: isVideo,
+  isVideo: formats.isVideo,
   isSubtitle: isSubtitle,
   pickSubtitles: pickSubtitles,
   parseSubtitleBuffer: parseSubtitleBuffer,

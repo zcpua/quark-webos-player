@@ -1,15 +1,15 @@
 {
   "id": "com.quarktv.player",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "web",
   "title": "Calvino.top",
   "appDescription": "在 LG webOS 电视上播放自己网盘中的视频。非官方应用。",
   "iconUri": "https://raw.githubusercontent.com/zcpua/quark-webos-player/main/homebrew/icon512.png",
   "sourceUrl": "https://github.com/zcpua/quark-webos-player",
   "rootRequired": false,
-  "ipkUrl": "https://github.com/zcpua/quark-webos-player/releases/download/v1.1.0/com.quarktv.player_1.1.0_all.ipk",
+  "ipkUrl": "https://github.com/zcpua/quark-webos-player/releases/download/v1.1.1/com.quarktv.player_1.1.1_all.ipk",
   "ipkHash": {
-    "sha256": "82bc2ab0699351a3fa62e21f596ce36bdee99ff26c3fde9b077b9e384edd2181"
+    "sha256": "a6db7f72be61b2df23cf6a67f74daec596273f8adada22213ea46d514b52ac72"
   },
-  "ipkSize": 352912
+  "ipkSize": 354706
 }
