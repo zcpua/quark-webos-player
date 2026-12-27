@@ -76,10 +76,13 @@ ares-launch --device tv com.quarktv.player
 仓库地址：https://github.com/zcpua/quark-webos-player
 
 安装包在仓库的 `dist/com.quarktv.player_1.0.0_all.ipk`：
-https://github.com/zcpua/quark-webos-player/raw/main/dist/com.quarktv.player_1.0.0_all.ipk
+https://raw.githubusercontent.com/zcpua/quark-webos-player/main/dist/com.quarktv.player_1.0.0_all.ipk
 
-发布页：
+发布页和安装包下载：
+https://github.com/zcpua/quark-webos-player/releases/tag/v1.0.0
 https://github.com/zcpua/quark-webos-player/releases/download/v1.0.0/com.quarktv.player_1.0.0_all.ipk
+
+这个仓库是私有的，打开上面的地址需要登录有权限的 GitHub 账号。
 
 如果要从源码重新打包：
 
