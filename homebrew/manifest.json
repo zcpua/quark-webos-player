@@ -4,10 +4,10 @@
   "type": "web",
   "title": "夸克网盘",
   "appDescription": "在 LG webOS 电视上播放自己夸克网盘中的视频。非官方应用。",
-  "iconUri": "https://example.invalid/icon512.png",
-  "sourceUrl": "https://example.invalid/quarktv-webos",
+  "iconUri": "https://cursor.com/codebase/lele-code/quark-webos-player/blob/cursor%2Fquark-webos-player-af14/homebrew/icon512.png",
+  "sourceUrl": "https://cursor.com/codebase/lele-code/quark-webos-player",
   "rootRequired": false,
-  "ipkUrl": "https://example.invalid/com.quarktv.player_1.0.0_all.ipk",
+  "ipkUrl": "https://cursor.com/codebase/lele-code/quark-webos-player/blob/cursor%2Fquark-webos-player-af14/dist/com.quarktv.player_1.0.0_all.ipk",
   "ipkHash": {
     "sha256": "8cb5cbd61376396ca64ad0d251ca408aec1223ee3e817d56f6c2375942636f4f"
   },

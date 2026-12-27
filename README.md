@@ -73,6 +73,11 @@ ares-install --device tv dist/com.quarktv.player_1.0.0_all.ipk
 ares-launch --device tv com.quarktv.player
 ```
 
+安装包在仓库的 `dist/com.quarktv.player_1.0.0_all.ipk`。当前默认分支还是初始提交，这个文件在分支 `cursor/quark-webos-player-af14` 上：
+https://cursor.com/codebase/lele-code/quark-webos-player/blob/cursor%2Fquark-webos-player-af14/dist/com.quarktv.player_1.0.0_all.ipk
+
+仓库地址：https://cursor.com/codebase/lele-code/quark-webos-player
+
 如果要从源码重新打包：
 
 ```bash
@@ -105,7 +110,7 @@ ares-launch --device tv com.quarktv.player
 3. 再准备一个仓库索引 JSON，里面列出这个 manifest 的地址。格式见 [Homebrew Channel 仓库说明](https://github.com/webosbrew/webos-homebrew-channel/issues/133)。
 4. 在 Homebrew Channel 里添加该仓库地址，然后安装「夸克网盘」。
 
-示例清单在 `homebrew/manifest.json`。发布前请把其中的下载地址换成真实地址，并重新计算哈希。
+示例清单在 `homebrew/manifest.json`，已填入当前仓库页面地址。这个仓库目前是私有的，电视上的 Homebrew Channel 通常无法直接下载需要登录的页面。真正给 Homebrew Channel 用之前，需要把 ipk、图标和清单放到电视能匿名访问的 HTTPS 地址，并重新计算哈希。
 
 ## 电脑上预览
 
