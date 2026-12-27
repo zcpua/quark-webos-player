@@ -306,7 +306,7 @@ QuarkClient.prototype.downloadLink = function (fid) {
   });
 };
 
-QuarkClient.prototype.streamingLink = function (fid) {
+QuarkClient.prototype.streamingLink = function (fid, resolution) {
   var self = this;
   return this.ensureAccess().then(function () {
     return self.apiGet('/file', {
@@ -320,17 +320,21 @@ QuarkClient.prototype.streamingLink = function (fid) {
     if (json.status === -1 || (json.errno && json.errno !== 0)) {
       throw new Error(json.error_info || 'streaming link failed');
     }
-    var infos = (json.data && json.data.video_info) || [];
-    for (var i = 0; i < infos.length; i++) {
-      if (infos[i].url) {
-        return {
-          url: infos[i].url,
-          size: infos[i].size || 0,
-          resolution: infos[i].resolution || ''
-        };
-      }
-    }
-    throw new Error('no streaming url');
+    var infos = ((json.data && json.data.video_info) || []).filter(function (item) {
+      return item.url && item.accessable !== 0;
+    });
+    var chosen = resolution ? infos.filter(function (item) {
+      return item.resolution === resolution;
+    })[0] : infos[0];
+    if (!chosen) throw new Error('no streaming url');
+    return {
+      url: chosen.url,
+      size: chosen.size || 0,
+      resolution: chosen.resolution || '',
+      qualities: infos.map(function (item) {
+        return { id: item.resolution, width: item.width || 0, height: item.height || 0 };
+      })
+    };
   });
 };
 

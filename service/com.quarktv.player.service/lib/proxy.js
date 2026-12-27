@@ -15,7 +15,7 @@ function headerSets() {
   ];
 }
 
-function probeOnce(url, headers) {
+function probeOnce(url, headers, hops) {
   return new Promise(function (resolve) {
     var target = urlLib.parse(url);
     var lib = target.protocol === 'http:' ? http : https;
@@ -31,25 +31,27 @@ function probeOnce(url, headers) {
     }, function (res) {
       var status = res.statusCode;
       var location = res.headers.location;
-      res.resume();
-      if (location && status >= 300 && status < 400) {
+      // Some origins ignore Range and send the entire movie.
+      res.destroy();
+      if (location && status >= 300 && status < 400 && hops < 8) {
         var next = urlLib.resolve(url, location);
-        probeOnce(next, headers).then(resolve);
+        probeOnce(next, headers, hops + 1).then(resolve);
         return;
       }
+      var type = res.headers['content-type'] || '';
       resolve({
-        ok: status === 200 || status === 206,
+        ok: (status === 200 || status === 206) && !/^(text\/html|application\/json)/i.test(type),
         status: status,
         acceptRanges: res.headers['accept-ranges'] || '',
         contentRange: res.headers['content-range'] || '',
-        contentType: res.headers['content-type'] || '',
+        contentType: type,
         contentLength: res.headers['content-length'] || ''
       });
     });
     req.on('error', function (err) {
       resolve({ ok: false, status: 0, error: err.message });
     });
-    req.setTimeout(15000, function () {
+    req.setTimeout(5000, function () {
       req.destroy();
       resolve({ ok: false, status: 0, error: 'timeout' });
     });
@@ -61,28 +63,16 @@ function probeUrl(url) {
   var sets = headerSets();
   var results = [];
   function next(i) {
-    if (i >= sets.length) {
-      var chosen = null;
-      for (var n = 0; n < results.length; n++) {
-        if (results[n].ok) { chosen = results[n]; break; }
-      }
-      return Promise.resolve({
-        attempts: results,
-        ok: !!chosen,
-        headersRequired: !!(chosen && chosen.name !== 'none'),
-        chosen: chosen
-      });
-    }
-    return probeOnce(url, sets[i].headers).then(function (result) {
+    return probeOnce(url, sets[i].headers, 0).then(function (result) {
       result.name = sets[i].name;
       result.headers = sets[i].headers;
       results.push(result);
-      if (result.ok && sets[i].name === 'none') {
+      if (result.ok || i === sets.length - 1 || !result.status) {
         return {
           attempts: results,
-          ok: true,
-          headersRequired: false,
-          chosen: result
+          ok: result.ok,
+          headersRequired: result.ok && result.name !== 'none',
+          chosen: result.ok ? result : null
         };
       }
       return next(i + 1);
@@ -106,7 +96,20 @@ function fetchRange(url, start, end, headers) {
   });
 }
 
-function pipeProxy(req, res, url, headers) {
+function videoType(name, upstreamType) {
+  var lower = String(name || '').toLowerCase();
+  if (/\.mkv$/.test(lower)) return 'video/x-matroska';
+  if (/\.webm$/.test(lower)) return 'video/webm';
+  if (/\.mov$/.test(lower)) return 'video/quicktime';
+  if (/\.mp4$|\.m4v$/.test(lower)) return 'video/mp4';
+  if (/\.ts$|\.m2ts$/.test(lower)) return 'video/mp2t';
+  if (/\.avi$/.test(lower)) return 'video/x-msvideo';
+  var type = upstreamType || '';
+  if (type.indexOf('video/') === 0 || type.indexOf('audio/') === 0) return type;
+  return type || 'application/octet-stream';
+}
+
+function pipeProxy(req, res, url, headers, name) {
   var target = url;
   var hops = 0;
 
@@ -121,7 +124,7 @@ function pipeProxy(req, res, url, headers) {
       hostname: parsed.hostname,
       port: parsed.port,
       path: parsed.path,
-      method: 'GET',
+      method: req.method === 'HEAD' ? 'HEAD' : 'GET',
       headers: outHeaders
     }, function (up) {
       if (up.headers.location && up.statusCode >= 300 && up.statusCode < 400 && hops < 8) {
@@ -132,21 +135,23 @@ function pipeProxy(req, res, url, headers) {
       }
       var headersOut = {
         'Accept-Ranges': up.headers['accept-ranges'] || 'bytes',
-        'Content-Type': up.headers['content-type'] || 'application/octet-stream',
+        'Content-Type': videoType(name, up.headers['content-type']),
         'Access-Control-Allow-Origin': '*'
       };
       if (up.headers['content-length']) headersOut['Content-Length'] = up.headers['content-length'];
       if (up.headers['content-range']) headersOut['Content-Range'] = up.headers['content-range'];
       res.writeHead(up.statusCode, headersOut);
+      up.on('error', function () { res.destroy(); });
+      up.on('aborted', function () { res.destroy(); });
       up.pipe(res);
     });
     upstream.on('error', function (err) {
-      if (!res.headersSent) {
-        res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
-      }
+      if (res.headersSent) return res.destroy();
+      res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('proxy error: ' + err.message);
     });
-    req.on('close', function () { upstream.destroy(); });
+    upstream.setTimeout(30000, function () { upstream.destroy(new Error('upstream timeout')); });
+    res.once('close', function () { upstream.destroy(); });
     upstream.end();
   }
 

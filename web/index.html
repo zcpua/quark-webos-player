@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920, height=1080">
-  <title>夸克网盘</title>
+  <title>Calvino.top</title>
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
   <div id="app">
     <section id="login-screen" class="screen">
       <div class="topbar">
-        <div class="brand" data-i18n="appName">夸克网盘</div>
+        <div class="brand" data-i18n="appName">Calvino.top</div>
         <div class="actions">
           <button class="btn focusable" id="lang-btn" data-i18n="language">English</button>
         </div>
@@ -18,8 +18,8 @@
       <div class="login-wrap">
         <div class="qr-box"><img id="qr-img" alt="QR"></div>
         <div class="login-copy">
-          <h1 data-i18n="loginTitle">用夸克 App 扫码登录</h1>
-          <p data-i18n="loginHint">打开手机夸克网盘，扫描电视上的二维码并确认授权。</p>
+          <h1 data-i18n="loginTitle">扫码登录</h1>
+          <p data-i18n="loginHint">打开手机网盘客户端，扫描电视上的二维码并确认授权。</p>
           <div class="status" id="login-status" data-i18n="loginWaiting">等待扫码确认…</div>
           <div style="margin-top:28px">
             <button class="btn focusable" id="refresh-qr" data-i18n="refreshQr">刷新二维码</button>
@@ -30,34 +30,61 @@
     </section>
 
     <section id="browse-screen" class="screen">
-      <div class="topbar">
-        <div>
-          <div class="brand" data-i18n="appName">夸克网盘</div>
-          <div class="path" id="path-label">/</div>
-        </div>
-        <div class="actions">
-          <button class="btn focusable" id="settings-btn" data-i18n="settings">设置</button>
-          <button class="btn focusable" id="lang-btn-2" data-i18n="language">English</button>
-          <button class="btn focusable" id="logout-btn" data-i18n="logout">退出登录</button>
-        </div>
-      </div>
-      <div class="list" id="file-list"></div>
+      <header>
+        <div class="brand" data-i18n="appName">Calvino.top</div>
+        <nav id="nav"></nav>
+        <div class="clock"><span id="clock"></span><button id="settings-btn"></button></div>
+      </header>
+      <main id="library"></main>
+      <footer><div id="foot-hint"></div><span id="foot-meta"></span></footer>
     </section>
 
     <section id="player-screen" class="screen">
-      <video id="video" playsinline></video>
-      <div class="sub-layer" id="sub-layer"></div>
+      <video id="video" playsinline preload="auto"></video>
+      <div class="play-status" id="play-status" role="status"></div>
       <div class="overlay" id="player-overlay">
-        <div class="timebar"><span id="time-fill"></span></div>
         <div class="player-meta">
+          <button id="play-toggle"></button>
           <div id="player-title"></div>
           <div id="player-time">00:00 / 00:00</div>
         </div>
-        <div class="hint" data-i18n="seekHint">左右键快退/快进，确认键暂停</div>
+        <div id="timeline" class="timebar"><span id="time-fill"></span></div>
+        <button id="menu-open" data-i18n="playMenu">↓ 播放菜单</button>
+        <div id="play-menu" class="player-controls hidden">
+          <button id="quality-toggle" data-i18n="quality">清晰度</button>
+          <button id="sub-toggle"><b data-i18n="subtitles">字幕</b><span id="sub-current"></span></button>
+        </div>
+      </div>
+      <div class="sub-layer" id="sub-layer"><div id="sub-primary"></div><div id="sub-secondary"></div></div>
+      <div class="panel hidden" id="quality-panel">
+        <div class="panel-title">
+          <h2 data-i18n="quality">清晰度</h2>
+          <button id="quality-dismiss" aria-label="Close">×</button>
+        </div>
+        <div id="quality-options"></div>
       </div>
       <div class="panel hidden" id="sub-panel">
-        <h2 data-i18n="subtitles">字幕</h2>
+        <div class="panel-title">
+          <h2 data-i18n="subtitles">字幕</h2>
+          <button id="sub-dismiss" aria-label="Close">×</button>
+        </div>
+        <div class="sub-tabs">
+          <button id="tab-primary"><span data-i18n="primary">主字幕</span><small></small></button>
+          <button id="tab-secondary"><span data-i18n="secondary">副字幕</span><small></small></button>
+        </div>
+        <div class="sub-guide" data-i18n="subGuide">← → 切换主副字幕　↑ ↓ 选择语言</div>
         <div id="sub-options"></div>
+        <div id="sub-note"></div>
+        <div class="sub-adjust">
+          <button data-adjust="size" value="-1">−</button>
+          <span id="sub-size"></span>
+          <button data-adjust="size" value="1">+</button>
+        </div>
+        <div class="sub-adjust">
+          <button data-adjust="delay" value="-1">−</button>
+          <span id="sub-delay"></span>
+          <button data-adjust="delay" value="1">+</button>
+        </div>
       </div>
       <div class="dialog hidden" id="resume-dialog">
         <div class="dialog-card">
@@ -73,6 +100,9 @@
   </div>
   <div class="toast hidden" id="toast"></div>
   <script src="i18n.js"></script>
+  <script src="subtitles.js"></script>
+  <script src="quality.js"></script>
+  <script src="library.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -148,6 +148,39 @@ add('proxy forwards range requests', function () {
   });
 });
 
+add('lan address prefers the home network', function () {
+  assert.strictEqual(serverLib.preferLanIPv4(['172.17.0.1', '10.0.0.8', '192.168.1.100']), '192.168.1.100');
+  assert.strictEqual(serverLib.preferLanIPv4(['127.0.0.1', '']), '');
+});
+
+add('play proxy path uses the tv lan address', function () {
+  var dataDir = path.join(__dirname, '..', 'data', 'test-public-base');
+  var server = serverLib.createApp({
+    mock: true,
+    dataDir: dataDir,
+    wwwDir: path.join(__dirname, '..', 'service', 'com.quarktv.player.service', 'www')
+  });
+  server.publicBase = 'http://192.168.1.100:18765';
+  return serverLib.listen(server, 0, '127.0.0.1').then(function (port) {
+    return request(port, '/api/play?fid=v0&parent=0&name=' + encodeURIComponent('根目录预告.mp4')).then(function (res) {
+      var json = JSON.parse(res.body.toString('utf8'));
+      assert.strictEqual(json.mode, 'proxy');
+      assert.ok(/^http:\/\/192\.168\.1\.100:18765\/media\/\d+\.mp4$/.test(json.proxyPath));
+      return request(port, '/api/play?fid=v1&parent=d1&name=' + encodeURIComponent('示例影片.mkv'));
+    }).then(function (res) {
+      var json = JSON.parse(res.body.toString('utf8'));
+      assert.ok(/^http:\/\/192\.168\.1\.100:18765\/media\/\d+\.mkv$/.test(json.proxyPath));
+      var pathOnly = json.proxyPath.replace(/^https?:\/\/[^/]+/, '');
+      return request(port, pathOnly);
+    }).then(function (res) {
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.headers['content-type'], 'video/x-matroska');
+      assert.deepStrictEqual(res.body, fs.readFileSync(path.join(__dirname, 'fixtures', 'sample.mkv')));
+      server.close();
+    });
+  });
+});
+
 add('mock harness lists files and serves ui', function () {
   var dataDir = path.join(__dirname, '..', 'data', 'test-mock');
   var server = serverLib.createApp({
@@ -158,7 +191,7 @@ add('mock harness lists files and serves ui', function () {
   return serverLib.listen(server, 0, '127.0.0.1').then(function (port) {
     return request(port, '/').then(function (res) {
       assert.strictEqual(res.status, 200);
-      assert.ok(res.body.toString('utf8').indexOf('夸克网盘') >= 0);
+      assert.ok(res.body.toString('utf8').indexOf('Calvino.top') >= 0);
       return request(port, '/api/files?fid=0');
     }).then(function (res) {
       var json = JSON.parse(res.body.toString('utf8'));
@@ -181,6 +214,117 @@ add('mkv embedded text subtitles extract', function () {
     assert.ok(tracks[0].cues.length >= 1);
     assert.strictEqual(tracks[0].cues[0].text, '你好，电视');
   });
+});
+
+add('indexed MKV reads only the selected time window and caches cues', async function () {
+  var mkv = require('../service/com.quarktv.player.service/lib/mkv');
+  var buf = fs.readFileSync(path.join(__dirname, 'fixtures', 'sample.mkv'));
+  var reads = [];
+  var index = await mkv.openSubtitles(async function (offset, length) {
+    reads.push({ offset: offset, length: length });
+    return buf.slice(offset, offset + length);
+  }, 5 * 1024 * 1024 * 1024);
+  var track = index.tracks[0];
+  assert.ok(track.indexed);
+  assert.ok(!track.cues);
+  reads.length = 0;
+  var first = await index.read(track.number, 500, 1500);
+  assert.deepStrictEqual(first, [{ start: 400, end: 2000, text: '你好，电视' }]);
+  assert.strictEqual(reads.length, 1);
+  assert.ok(reads[0].length <= 4096);
+  assert.deepStrictEqual(await index.read(track.number, 500, 1500), first);
+  assert.strictEqual(reads.length, 1);
+  var next = await index.read(track.number, 3000, 4000);
+  assert.strictEqual(next[0].text, '字幕编码测试');
+  assert.deepStrictEqual(await index.read(track.number, 6000, 9000), []);
+  await assert.rejects(index.read(999, 0, 30000), /no indexed text track/);
+});
+
+add('auto MKV streams MP4, keeps original subtitles and falls back if streaming fails', async function () {
+  var files = {
+    '/original': fs.readFileSync(path.join(__dirname, 'fixtures', 'sample.mkv')),
+    '/stream': fs.readFileSync(path.join(__dirname, 'fixtures', 'sample.mp4'))
+  };
+  var origin = http.createServer(function (req, res) {
+    if (req.url === '/stream' && !req.headers.referer) {
+      res.writeHead(403);
+      res.end();
+      return;
+    }
+    var file = files[req.url];
+    var range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range);
+    var start = Number(range[1]);
+    var end = Math.min(Number(range[2] || file.length - 1), file.length - 1);
+    res.writeHead(206, {
+      'Content-Type': 'application/octet-stream',
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + file.length
+    });
+    res.end(file.slice(start, end + 1));
+  });
+  var base = 'http://127.0.0.1:' + await serverLib.listen(origin, 0);
+  var downloads = 0;
+  var client = {
+    listAll: async function () { return [{ filename: 'movie.zh.srt', fid: 'sub' }]; },
+    downloadLink: async function () {
+      downloads++;
+      return { url: base + '/original', size: 5000000000 };
+    },
+    streamingLink: async function (fid, resolution) {
+      return { url: base + '/stream', resolution: resolution || '4k',
+        qualities: [{ id: '4k', width: 3840, height: 1740 }, { id: 'high', width: 960, height: 436 }] };
+    }
+  };
+  var server = serverLib.createApp({ client: client, dataDir: path.join(__dirname, '..', 'data', 'test-mock') });
+  try {
+    var port = await serverLib.listen(server, 0);
+    var play = '/api/play?fid=video&name=movie.MKV&mode=auto';
+    var info = JSON.parse((await request(port, play)).body);
+    assert.strictEqual(info.mode, 'proxy');
+    assert.strictEqual(info.alternate, 'original');
+    assert.strictEqual(info.subtitles[0].fid, 'sub');
+    assert.strictEqual(downloads, 0);
+    assert.ok(info.proxyPath.endsWith('.mp4'));
+    var chunk = await request(port, info.proxyPath, { headers: { Range: 'bytes=0-99' } });
+    assert.strictEqual(chunk.headers['content-type'], 'video/mp4');
+    assert.deepStrictEqual(chunk.body, files['/stream'].slice(0, 100));
+    var embedded = '/api/embedded?mediaId=' + info.mediaId;
+    var tracks = JSON.parse((await request(port, embedded)).body).tracks;
+    assert.ok(tracks[0].indexed);
+    var cues = JSON.parse((await request(port, embedded + '&track=' + tracks[0].number + '&from=0')).body).cues;
+    assert.strictEqual(cues[0].text, '你好，电视');
+    assert.strictEqual(downloads, 1);
+    var switched = JSON.parse((await request(port, play + '&source=stream&quality=high&previous=' + info.mediaId)).body);
+    assert.strictEqual(switched.resolution, 'high');
+    var subPath = '/api/embedded?mediaId=' + switched.mediaId + '&track=' + tracks[0].number + '&from=2200';
+    assert.strictEqual(JSON.parse((await request(port, subPath)).body).cues[0].text, '字幕编码测试');
+    assert.strictEqual(downloads, 1);
+    client.streamingLink = async function () { throw new Error('not available'); };
+    var fallback = JSON.parse((await request(port, play)).body);
+    assert.ok(fallback.proxyPath.endsWith('.mkv'));
+    assert.strictEqual(fallback.alternate, undefined);
+  } finally {
+    server.close();
+    origin.close();
+  }
+});
+
+add('quality selection excludes unavailable streams and keeps signed URLs private', async function () {
+  var client = new QuarkClient({ loadSession: function () { return { deviceId: 'device', accessToken: 'test' }; } });
+  client.apiGet = async function () {
+    return { data: { video_info: [
+      { resolution: 'dolby_vision', accessable: 0 },
+      { resolution: '4k', accessable: 1, width: 3840, height: 1740, url: 'first' },
+      { resolution: 'high', accessable: 1, width: 960, height: 436, url: 'second' }
+    ] } };
+  };
+  assert.strictEqual((await client.streamingLink('video')).url, 'first');
+  var choice = await client.streamingLink('video', 'high');
+  assert.strictEqual(choice.url, 'second');
+  assert.deepStrictEqual(choice.qualities, [
+    { id: '4k', width: 3840, height: 1740 },
+    { id: 'high', width: 960, height: 436 }
+  ]);
+  await assert.rejects(client.streamingLink('video', 'low'), /no streaming url/);
 });
 
 add('quark client login poll waiting is classified', function () {

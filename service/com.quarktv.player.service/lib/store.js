@@ -85,15 +85,41 @@ Store.prototype.loadProgress = function () {
   return readJson(this.progressFile, {});
 };
 
-Store.prototype.saveProgress = function (fid, position, duration) {
+Store.prototype.saveProgress = function (fid, position, duration, file) {
   var all = this.loadProgress();
+  file = file || all[fid] || {};
   all[fid] = {
+    name: file.name || '',
+    parentFid: file.parentFid || '0',
+    size: file.size || 0,
     position: position,
     duration: duration || 0,
     updatedAt: Date.now()
   };
   writeJson(this.progressFile, all);
   return all[fid];
+};
+
+Store.prototype.recent = function () {
+  var all = this.loadProgress();
+  return Object.keys(all).filter(function (fid) {
+    return all[fid].position > 0;
+  }).sort(function (a, b) {
+    return all[b].updatedAt - all[a].updatedAt;
+  }).map(function (fid) {
+    return Object.assign({ fid: fid, isVideo: true }, all[fid]);
+  });
+};
+
+Store.prototype.rememberFile = function (file) {
+  var all = this.loadProgress();
+  if (!all[file.fid] || !file.name) return;
+  Object.assign(all[file.fid], { name: file.name, size: file.size, parentFid: file.parentFid });
+  writeJson(this.progressFile, all);
+};
+
+Store.prototype.clearHistory = function () {
+  writeJson(this.progressFile, {});
 };
 
 Store.prototype.getProgress = function (fid) {
