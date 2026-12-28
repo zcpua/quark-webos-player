@@ -1,8 +1,10 @@
 # Calvino.top
 
-LG webOS 电视上的非官方网盘播放器，支持最近播放、双语字幕和清晰度切换。
+**简体中文** · [English](README.en.md) · [项目官网](https://quark.calvino.top/)
 
-[下载 v1.1.1 安装包](https://github.com/zcpua/quark-webos-player/releases/download/v1.1.1/com.quarktv.player_1.1.1_all.ipk) · [版本说明](https://github.com/zcpua/quark-webos-player/releases/tag/v1.1.1) · [完整界面预览](preview/TV-UI.pdf) · [MIT 许可证](LICENSE)
+LG webOS 电视上的非官方夸克网盘播放器，支持最近播放、双语字幕和清晰度切换。
+
+[下载 v1.1.1 安装包](https://github.com/zcpua/quark-webos-player/releases/download/v1.1.1/com.quarktv.player_1.1.1_all.ipk) · [版本说明](https://github.com/zcpua/quark-webos-player/releases/tag/v1.1.1) · [完整界面预览](preview/TV-UI.pdf)
 
 ![首页与最近播放（示例数据）](preview/home.jpg)
 
@@ -60,7 +62,7 @@ LG webOS 电视上的非官方网盘播放器，支持最近播放、双语字�
 npm install -g @webos-tools/cli
 ```
 
-把电视加为设备。按提示选择 `add`，IP 填电视地址，端口 `9922`，用户 `prisoner`：
+把电视加为设备。按提示选择 `add`，名称填 `tv`，IP 填电视地址，端口 `9922`，用户 `prisoner`：
 
 ```bash
 ares-setup-device
@@ -161,6 +163,10 @@ npm run test:live
 - PGS 等图形字幕不会画到画面上。
 - 本项目不提供上传、分享或离线下载。
 
+## 致谢
+
+感谢 [OpenList](https://github.com/OpenListTeam/OpenList) 和 [NetdiskGo](https://github.com/pengstem/NetdiskGo) 的作者与贡献者。本项目在开发过程中参考了这两个开源项目。
+
 ## 许可证
 
-本项目使用 MIT 许可证。夸克 TV 协议是按公开的接口行为自行实现的，没有复制 OpenList（AGPL-3.0）或 NetdiskGo（Apache-2.0）的代码。
+[MIT](LICENSE)
