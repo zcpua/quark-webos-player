@@ -1,0 +1,19 @@
+{
+  "name": "webos-player",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "webos-player.calvino.top", "custom_domain": true }],
+  "main": "./adsense.mjs",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/en/"]
+  },
+  "vars": {
+    "ADSENSE_ENABLED": "false",
+    "ADSENSE_CLIENT": "",
+    "ADSENSE_SLOT": ""
+  }
+}
