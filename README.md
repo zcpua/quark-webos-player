@@ -1,6 +1,6 @@
 # Calvino.top
 
-**简体中文** · [English](README.en.md) · [项目官网](https://webos-player.calvino.top/)
+**简体中文** · [English](README.en.md) · [项目官网](https://webos-player.calvino.top/) · [自动续期](#开发者模式自动续期)
 
 LG webOS 电视上的非官方夸克网盘播放器，支持最近播放、双语字幕和清晰度切换。
 
@@ -100,6 +100,84 @@ ares-launch --device tv com.quarktv.player
 ```
 
 `ares-package` 需要同时传入应用目录 `app` 和服务目录 `service`。服务名是 `com.quarktv.player.service`。
+
+## 开发者模式自动续期
+
+这项可选设置用于延长 LG Developer Mode 会话，与夸克登录或会员续费无关。请在会话到期前操作。LG 提供的手动方式是让电视联网，在 Developer Mode 中点 EXTEND。下面的自动续期使用社区验证过的 LG 接口，接口可能变化，建议定期检查剩余时间。
+
+### 1. 准备一台能按时开机的电脑
+
+使用自己的电脑和已配对的电视。电脑需安装 Python 3.9 或更新版本和 webOS CLI。首次获取 Token 时，请打开电视，确认开发者模式有效，电脑与电视在同一局域网。下文的 `tv` 是配对时设置的设备名。先检查连接，失败时按安装教程重新打开 Key Server 并配对。
+
+```sh
+ares-device --system-info --device tv
+```
+
+### 2. 获取 Token 并试续期
+
+请先查看[续期脚本源码](https://github.com/zcpua/quark-webos-player/blob/main/tools/renew.py)。脚本用已配对的 `ares-novacom` 读取电视上的 `/var/luna/preferences/devmode_enabled`，向 LG 发送续期请求。仅当 LG 返回 `result=success` 时才保存令牌。无需手抄 Token 或把它粘贴到网页。
+
+Linux 或 macOS 在终端执行以下命令。
+
+```sh
+mkdir -p "$HOME/.webos-player"
+chmod 700 "$HOME/.webos-player"
+curl -fsS https://webos-player.calvino.top/renew.py -o "$HOME/.webos-player/renew.py" &&
+python3 "$HOME/.webos-player/renew.py" --setup tv
+```
+
+Windows 在 PowerShell 执行以下命令。
+
+```powershell
+$dir = "$HOME\.webos-player"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Invoke-WebRequest https://webos-player.calvino.top/renew.py -OutFile "$dir\renew.py" -ErrorAction Stop
+py -3 "$dir\renew.py" --setup tv
+```
+
+看到时间戳和 `OK` 后再配置定时任务。令牌以明文保存在当前用户主目录的 `.webos-player/devmode.token`，仅允许本人读取，不要上传、截图或分享。每次重新设置会替换这个文件，示例适用于一台电视。日常续期只需要电脑联网，使用同一系统用户运行，无需再次连接电视。
+
+### 3A. Linux 或 macOS 定时任务
+
+确认电脑启用了 cron。运行以下命令找到 Python 路径并编辑当前用户的任务表。
+
+```sh
+command -v python3
+crontab -e
+```
+
+在编辑器里追加下面这一行，保存退出。将 `/usr/bin/python3` 替换成上一步输出的绝对路径。示例按电脑当地时间每天 09:15 执行一次。请选电脑开机且未休眠的时间，定时命令不带 `--setup`。
+
+```cron
+15 9 * * * /usr/bin/python3 "$HOME/.webos-player/renew.py" >> "$HOME/.webos-player/renew.log" 2>&1
+```
+
+用 `crontab -l` 确认任务已保存。首次定时执行后，用以下命令检查最近的结果。要停用时，在 `crontab -e` 中只删除新增的那一行。
+
+```sh
+tail -n 5 "$HOME/.webos-player/renew.log"
+```
+
+### 3B. Windows 任务计划程序
+
+在 PowerShell 运行以下命令，依次得到 Python 程序和脚本的完整路径。
+
+```powershell
+py -3 -c "import sys; print(sys.executable)"
+Write-Output "$HOME\.webos-player\renew.py"
+```
+
+打开「任务计划程序」→「创建基本任务」，命名为「webOS 自动续期」。触发器选择每天 09:15，操作选择「启动程序」。在「程序或脚本」填第一行路径，在「添加参数」填第二行路径并加英文双引号。用刚才的用户运行，可在设置里启用错过计划后尽快执行。
+
+保存后右键「运行」，刷新并查看「上次运行结果」，`0x0` 表示脚本成功。要停用时右键禁用或删除此任务。
+
+### 4. 验证和排错
+
+在电视上打开 Developer Mode 查看 Remain Session。远程续期后倒计时可能要等电视完整重启才刷新。出现 ERROR 或持续未更新时，先确认网络和任务执行记录。临近到期请直接在电视上点 EXTEND。重新登录或更换电视后，重新运行第 2 步中带 `--setup tv` 的命令。
+
+会话已过期时请重新开启开发者模式，必要时重新配对并安装播放器。停止使用自动续期后，删除定时任务和本地的 `devmode.token` 文件。
+
+参考 [LG 开发者模式说明](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) 和 [webOS Dev Manager 续期实现](https://github.com/webosbrew/dev-manager-desktop/blob/main/src/app/info/renew-script/renew-script.sh.ts)。
 
 ## 使用
 

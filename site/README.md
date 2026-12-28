@@ -27,3 +27,7 @@ Cloudflare 的域级托管规则会自动在 robots.txt 前加入禁止 Baiduspi
 该重写规则独立于 Worker。迁移域名或变更抓取策略后，应检查线上 `/robots.txt` 的完整内容。
 
 另有一条仅匹配本子域名的 Cloudflare Single Redirect 规则，将 HTTP 请求以 301 跳转到 HTTPS，保留路径和查询参数。`/robots.txt` 在两种协议下都直接提供抓取规则。
+
+## 自动续期教程
+
+构建时从两个 README 的自动续期章节提取教程，并将 `tools/renew.py` 复制到下载目录。修改教程时同步更新两份 README，保留章节标题、五个三级标题和代码围栏。官网只提供静态说明与脚本下载，令牌保留在运行脚本的电脑上。

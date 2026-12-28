@@ -1,6 +1,6 @@
 # Calvino.top
 
-[简体中文](README.md) · **English** · [Website](https://webos-player.calvino.top/en/)
+[简体中文](README.md) · **English** · [Website](https://webos-player.calvino.top/en/) · [Auto-renewal](#automatic-developer-mode-renewal)
 
 An unofficial Quark Drive player for LG webOS TVs with watch history, dual subtitles and video quality controls.
 
@@ -96,6 +96,84 @@ ares-launch --device tv com.quarktv.player
 ```
 
 Pass both `app` and `service` to `ares-package` if packaging manually. The service ID is `com.quarktv.player.service`.
+
+## Automatic Developer Mode renewal
+
+This optional setup extends your LG Developer Mode session. It has no effect on Quark sign-in or paid subscriptions. Set it up before the session expires. For manual renewal, connect the TV to the internet and select EXTEND in Developer Mode. The automation uses an LG endpoint used by the community. It may change, so check your remaining time periodically.
+
+### 1. Choose a computer that will be awake on schedule
+
+Use your own computer and a paired TV. Install Python 3.9 or later and the webOS CLI. For the first setup, turn on the TV, check that Developer Mode is active and connect both devices to the same network. Replace `tv` with the name you chose when pairing. Test the connection below. If it fails, enable Key Server and repeat the pairing steps in the installation guide.
+
+```sh
+ares-device --system-info --device tv
+```
+
+### 2. Get the token and test renewal
+
+Review the [renewal script](https://github.com/zcpua/quark-webos-player/blob/main/tools/renew.py) first. It uses the paired `ares-novacom` connection to read `/var/luna/preferences/devmode_enabled` on the TV. It requests renewal from LG and stores the token only after LG reports `result=success`. You never need to copy the token into a website.
+
+On Linux or macOS, run these commands in a terminal.
+
+```sh
+mkdir -p "$HOME/.webos-player"
+chmod 700 "$HOME/.webos-player"
+curl -fsS https://webos-player.calvino.top/renew.py -o "$HOME/.webos-player/renew.py" &&
+python3 "$HOME/.webos-player/renew.py" --setup tv
+```
+
+On Windows, run these commands in PowerShell.
+
+```powershell
+$dir = "$HOME\.webos-player"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+Invoke-WebRequest https://webos-player.calvino.top/renew.py -OutFile "$dir\renew.py" -ErrorAction Stop
+py -3 "$dir\renew.py" --setup tv
+```
+
+Wait for a timestamp and `OK` before scheduling. The token is stored as plain text in `.webos-player/devmode.token` under your home directory. Keep it accessible only to your account. Never upload, screenshot or share it. This example covers one TV. Repeating setup replaces the saved token. Scheduled runs need internet access and the same computer user account. They do not need a live connection to the TV.
+
+### 3A. Linux or macOS with cron
+
+Make sure cron is running. Find your Python executable and open your user’s crontab.
+
+```sh
+command -v python3
+crontab -e
+```
+
+Append the line below, replacing `/usr/bin/python3` with the absolute path printed above. Save and exit. The example runs daily at 09:15 local time. Choose a time when the computer is awake. Omit `--setup` for scheduled runs.
+
+```cron
+15 9 * * * /usr/bin/python3 "$HOME/.webos-player/renew.py" >> "$HOME/.webos-player/renew.log" 2>&1
+```
+
+Confirm the entry with `crontab -l`. After the first scheduled run, check the latest results below. To stop renewal, remove only the line you added using `crontab -e`.
+
+```sh
+tail -n 5 "$HOME/.webos-player/renew.log"
+```
+
+### 3B. Windows Task Scheduler
+
+Run these PowerShell commands to get the Python executable path and the script path, in that order.
+
+```powershell
+py -3 -c "import sys; print(sys.executable)"
+Write-Output "$HOME\.webos-player\renew.py"
+```
+
+Open Task Scheduler, choose Create Basic Task and name it “webOS renewal”. Set a daily trigger for 09:15. Choose Start a program. Paste the first path into Program/script and the second into Add arguments, enclosing the second path in double quotes. Use the same account as during setup. You can enable running the task as soon as possible after a missed start.
+
+Right-click the saved task and select Run. Refresh and check Last Run Result. A result of `0x0` indicates success. Disable or delete the task to stop renewal.
+
+### 4. Verify and troubleshoot
+
+Check Remain Session in Developer Mode. The TV may need a full restart to refresh the countdown after remote renewal. If you see ERROR or the time stays unchanged, check connectivity and the task history. Use EXTEND on the TV if expiry is near. After signing in again or changing TVs, repeat the command with `--setup tv` from step 2.
+
+If the session has expired, re-enable Developer Mode, pair again and reinstall the player as needed. When retiring the setup, remove the scheduled task and delete the local `devmode.token` file.
+
+See [LG’s Developer Mode guide](https://webostv.developer.lge.com/develop/getting-started/developer-mode-app) and [webOS Dev Manager’s renewal implementation](https://github.com/webosbrew/dev-manager-desktop/blob/main/src/app/info/renew-script/renew-script.sh.ts).
 
 ## Using the player
 

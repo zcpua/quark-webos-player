@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
-  <path d="M32 8a17 17 0 1 0 0 24" fill="none" stroke="#c1fa6b" stroke-width="5.5" stroke-linecap="round"/>
-  <path fill="#c1fa6b" d="M16 12q0-2 2-1l14 8q2 1 0 2l-14 8q-2 1-2-1Z"/>
+  <path d="M32 8a17 17 0 1 0 0 24" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round"/>
+  <path fill="#ffffff" d="M16 12q0-2 2-1l14 8q2 1 0 2l-14 8q-2 1-2-1Z"/>
 </svg>

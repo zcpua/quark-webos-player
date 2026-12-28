@@ -1,3 +1,4 @@
+import { renewal } from './renewal.mjs'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { zh, en } from './content.mjs'
@@ -67,7 +68,7 @@ function page(t, other) {
 <header>
   <div class="wrap bar">
     <a class="brand" href="${t.path}"><img src="/mark.svg" alt="" width="34" height="34">webOS Player</a>
-    <nav>${t.nav.map((item,i)=>`<a href="#${['features','install','faq'][i]}">${item}</a>`).join('')}</nav>
+    <nav>${t.nav.map((item,i)=>`<a href="#${['features','install','renew','faq'][i]}">${item}</a>`).join('')}</nav>
     <div class="links">
       <a href="${other.path}" lang="${other.lang}" hreflang="${other.lang}">${icon('globe')}${cn?'English':'简体中文'}</a>
       <a href="${repo}">GitHub ${icon('arrow')}</a>
@@ -105,8 +106,9 @@ function page(t, other) {
     </div>
     <ol>${t.steps.map(([title,desc])=>`<li><h3>${title}</h3><p>${desc}</p></li>`).join('\n')}</ol>
   </section>
+  ${renewal(cn)}
   <section class="wrap split" id="faq">
-    <h2>${t.nav[2]}</h2>
+    <h2>${t.nav[3]}</h2>
     <div>${t.faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}</div>
   </section>
 </main>
@@ -131,6 +133,7 @@ rmSync('public', { recursive: true, force: true })
 mkdirSync('public/en', { recursive: true })
 for (const file of ['site.css','gallery.js','mark.svg','_headers','robots.txt']) copyFileSync(file,'public/'+file)
 for (const id of [...slides, 'player']) copyFileSync('../preview/'+id+'.jpg','public/'+id+'.jpg')
+copyFileSync('../tools/renew.py','public/renew.py')
 copyFileSync('../web/ridge.jpg','public/ridge.jpg')
 copyFileSync('robots.txt','public/crawler-policy.txt')
 writeFileSync('public/index.html', page(zh,en))
