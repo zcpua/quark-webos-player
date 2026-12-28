@@ -1,10 +1,10 @@
 export const zh = {
   lang: 'zh-Hans', path: '/', locale: 'zh_CN',
-  title: 'LG 电视夸克网盘播放器下载与安装指南 | Calvino.top for webOS',
-  description: '在 LG webOS 电视上直接播放夸克网盘视频。下载 Calvino.top 开源播放器 IPK，了解免 Root 安装、扫码登录、双语字幕、4K 清晰度切换和断点续播。',
+  title: 'webOS Player | LG 电视网盘播放器下载与安装指南',
+  description: 'webOS Player 是为 LG 电视打造的开源网盘播放器，目前支持夸克网盘扫码登录和视频播放。下载 IPK，查看免 Root 安装、双语字幕和断点续播指南。',
   nav: ['播放功能', '安装指南', '常见问题'],
-  heading: ['在 LG 电视上', '看夸克网盘'],
-  intro: '为 LG webOS 打造的开源播放器。手机扫码登录，用遥控器就能播放网盘里的视频，无需另搭服务器。',
+  heading: ['在 LG 电视上', '播放网盘视频'],
+  intro: '这款开源播放器目前支持夸克网盘。用手机扫码登录，就能用遥控器选择并播放视频，无需另搭服务器。',
   download: '下载 IPK', preview: '界面预览', guide: '完整安装教程', close: '关闭',
   slides: ['首页与最近播放', '播放菜单与选集', '主副字幕选择', '清晰度切换', '网盘文件夹'],
   features: [
@@ -17,7 +17,7 @@ export const zh = {
   steps: [
     ['在电视上开启开发者模式', '从 LG Content Store 安装 Developer Mode 并登录。打开 Dev Mode Status，重启后记下电视 IP 和配对口令。'],
     ['在电脑上安装 IPK', '下载上方的安装包，按照完整教程安装 webOS CLI。打开电视的 Key Server，配对后用 ares-install 安装。'],
-    ['用手机扫码登录', '在电视上打开 Calvino.top，用夸克 App 扫码并确认授权。选择网盘文件夹，按遥控器确认键播放视频。']
+    ['登录夸克网盘并播放视频', '在电视上打开应用列表中的「Calvino.top」，用夸克 App 扫码并确认授权。选择网盘文件夹，按遥控器确认键播放视频。']
   ],
   faq: [
     ['需要 Root 电视吗？', '使用 LG 开发者模式安装无需 Root。请在会话到期前联网并点击 EXTEND 续期，到期后通过开发者模式安装的应用会被卸载。'],
@@ -31,11 +31,11 @@ export const zh = {
 
 export const en = {
   lang: 'en', path: '/en/', locale: 'en_US',
-  title: 'Quark Drive Player for LG webOS TV – IPK Download & Setup | Calvino.top',
-  description: 'Play Quark Drive videos on your LG webOS TV with Calvino.top. Download the open-source IPK and set up QR sign-in, dual subtitles, 4K playback and resume.',
+  title: 'webOS Player for LG TVs – Download & Installation Guide',
+  description: 'Download webOS Player, an open-source video player for LG TVs. Learn how to install the IPK, sign in to Quark Drive with a QR code and play videos with dual subtitles.',
   nav: ['Features', 'Installation', 'FAQ'],
-  heading: ['Quark Drive', 'on your LG TV'],
-  intro: 'An open-source player for LG webOS. Scan to sign in, pick a video with your remote and watch it directly on your TV. No extra server required.',
+  heading: ['Cloud videos', 'on your LG TV'],
+  intro: 'This open-source player currently supports Quark Drive. Scan a QR code to sign in, then use your remote to play videos. No extra server required.',
   download: 'Download IPK', preview: 'Preview', guide: 'Full installation guide', close: 'Close',
   slides: ['Home and recent videos', 'Playback menu and episodes', 'Dual subtitle tracks', 'Video quality', 'Drive folders'],
   features: [
@@ -48,7 +48,7 @@ export const en = {
   steps: [
     ['Enable Developer Mode on the TV', 'Install Developer Mode from the LG Content Store. Sign in, turn on Dev Mode Status and note the TV’s IP address and passphrase after it restarts.'],
     ['Install the IPK from your computer', 'Download the package above and follow the full guide to set up the webOS CLI. Enable Key Server on the TV, pair it and run ares-install.'],
-    ['Scan to sign in', 'Launch Calvino.top on the TV. Scan the QR code with the Quark app and confirm access. Browse to a video and press OK to play.']
+    ['Sign in to Quark Drive and play a video', 'Open Calvino.top in your TV’s app list. Scan the QR code with the Quark app and confirm access. Browse to a video and press OK to play.']
   ],
   faq: [
     ['Do I need to root my TV?', 'LG Developer Mode works without root. Keep the TV online and select EXTEND before your session expires. Expiration removes apps installed through Developer Mode.'],

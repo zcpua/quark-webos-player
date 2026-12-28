@@ -1,6 +1,6 @@
 # Calvino.top
 
-[简体中文](README.md) · **English** · [Website](https://quark.calvino.top/en/)
+[简体中文](README.md) · **English** · [Website](https://webos-player.calvino.top/en/)
 
 An unofficial Quark Drive player for LG webOS TVs with watch history, dual subtitles and video quality controls.
 

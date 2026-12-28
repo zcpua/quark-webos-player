@@ -1,8 +1,8 @@
 {
-  "name": "quark-webos-player",
+  "name": "webos-player",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,
-  "routes": [{ "pattern": "quark.calvino.top", "custom_domain": true }],
+  "routes": [{ "pattern": "webos-player.calvino.top", "custom_domain": true }],
   "assets": { "directory": "./public", "html_handling": "auto-trailing-slash" }
 }

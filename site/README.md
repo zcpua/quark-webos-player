@@ -1,6 +1,6 @@
-# Calvino.top 官网
+# webOS Player 官网
 
-[中文](https://quark.calvino.top/) · [English](https://quark.calvino.top/en/)
+[中文](https://webos-player.calvino.top/) · [English](https://webos-player.calvino.top/en/)
 
 `content.mjs` 保存中英文文案，`build.mjs` 读取仓库根目录的应用版本号和预览图片，生成两份静态 HTML、站点地图和 robots.txt。界面预览使用仓库中的示例截图。
 
@@ -20,7 +20,7 @@ npx wrangler@4 deploy
 
 Cloudflare 的域级托管规则会自动在 robots.txt 前加入禁止 Baiduspider 的指令。为保留其他子域名的配置，已在 Cloudflare 的 URL Rewrite Rules 中设置一条仅对本网站生效的内部路径重写。
 
-- 匹配条件为 `(http.host eq "quark.calvino.top" and http.request.uri.path eq "/robots.txt")`
+- 匹配条件为 `(http.host eq "webos-player.calvino.top" and http.request.uri.path eq "/robots.txt")`
 - 将路径静态改写为 `/crawler-policy.txt`，对外仍以 `/robots.txt` 返回 200。
 - 构建时两个文件都从 `site/robots.txt` 复制。此文件保留了上线时其他爬虫的限制，允许 Googlebot 和 Baiduspider 抓取。域级规则后续变更不会自动同步。
 

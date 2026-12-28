@@ -125,6 +125,8 @@ button { background:none; border:none; color:white; cursor:pointer; padding:11px
   h3,summary { font-size:17px }
 }
 @media (max-width:370px) {
+  .brand { font-size:17px }
+  .links a+a { margin-left:7px; padding-left:7px }
   .links a+a svg { display:none }
   .btn { padding:0 10px; font-size:13px }
   .features { grid-template-columns:1fr }

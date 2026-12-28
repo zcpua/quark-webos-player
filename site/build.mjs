@@ -4,7 +4,7 @@ import { zh, en } from './content.mjs'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const { version } = JSON.parse(readFileSync('../package.json', 'utf8'))
-const base = 'https://quark.calvino.top'
+const base = 'https://webos-player.calvino.top'
 const repo = 'https://github.com/zcpua/quark-webos-player'
 const release = repo + '/releases/tag/v' + version
 const download = repo + '/releases/download/v' + version + '/com.quarktv.player_' + version + '_all.ipk'
@@ -32,7 +32,7 @@ function page(t, other) {
   const guide = repo + (cn ? '#开启开发者模式' : '/blob/main/README.en.md#enable-developer-mode')
   const schema = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
-    name: 'Calvino.top', url, description: t.description, operatingSystem: 'LG webOS TV',
+    name: 'webOS Player', alternateName: 'Calvino.top', url, description: t.description, operatingSystem: 'LG webOS TV',
     applicationCategory: 'MultimediaApplication', softwareVersion: version, downloadUrl: download,
     screenshot: base + '/player.jpg', inLanguage: ['zh-Hans', 'en'],
     license: repo + '/blob/main/LICENSE', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
@@ -66,7 +66,7 @@ function page(t, other) {
 <body>
 <header>
   <div class="wrap bar">
-    <a class="brand" href="${t.path}"><img src="/mark.svg" alt="" width="34" height="34">Calvino.top</a>
+    <a class="brand" href="${t.path}"><img src="/mark.svg" alt="" width="34" height="34">webOS Player</a>
     <nav>${t.nav.map((item,i)=>`<a href="#${['features','install','faq'][i]}">${item}</a>`).join('')}</nav>
     <div class="links">
       <a href="${other.path}" lang="${other.lang}" hreflang="${other.lang}">${icon('globe')}${cn?'English':'简体中文'}</a>
@@ -111,7 +111,7 @@ function page(t, other) {
   </section>
 </main>
 <footer class="wrap">
-  <div><b>Calvino.top</b> · <a href="${repo}/blob/main/LICENSE">MIT</a> · <a href="${repo}/issues">${t.issues}</a><p>${t.notice}</p></div>
+  <div><b>webOS Player</b> · <a href="${repo}/blob/main/LICENSE">MIT</a> · <a href="${repo}/issues">${t.issues}</a><p>${t.notice}</p></div>
   <div>${t.thanks} <a href="https://github.com/OpenListTeam/OpenList">OpenList</a> &amp; <a href="https://github.com/pengstem/NetdiskGo">NetdiskGo</a></div>
 </footer>
 <dialog aria-label="${t.preview}">

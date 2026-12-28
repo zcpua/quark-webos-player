@@ -1,6 +1,6 @@
 # Calvino.top
 
-**简体中文** · [English](README.en.md) · [项目官网](https://quark.calvino.top/)
+**简体中文** · [English](README.en.md) · [项目官网](https://webos-player.calvino.top/)
 
 LG webOS 电视上的非官方夸克网盘播放器，支持最近播放、双语字幕和清晰度切换。
 
